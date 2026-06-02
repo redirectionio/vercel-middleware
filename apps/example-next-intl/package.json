@@ -1,0 +1,33 @@
+{
+    "name": "example-next-intl",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+        "dev": "next dev --port 3002",
+        "build": "next build",
+        "start": "next start --port 3002",
+        "lint": "oxlint --config ../../.oxlintrc.json",
+        "lint:fix": "oxlint --fix --config ../../.oxlintrc.json",
+        "format": "oxfmt -c ../../.oxfmtrc.json",
+        "format:check": "oxfmt -c ../../.oxfmtrc.json --check",
+        "test:e2e": "playwright test"
+    },
+    "dependencies": {
+        "@redirection.io/vercel-middleware": "workspace:*",
+        "next": "16.4.6",
+        "next-intl": "^4.13.0",
+        "react": "19.2.4",
+        "react-dom": "19.2.4"
+    },
+    "devDependencies": {
+        "@playwright/test": "^1.60",
+        "@tailwindcss/postcss": "^4",
+        "@types/node": "^20",
+        "@types/react": "^19",
+        "@types/react-dom": "^19",
+        "oxfmt": "catalog:",
+        "oxlint": "catalog:",
+        "tailwindcss": "^4",
+        "typescript": "catalog:"
+    }
+}
