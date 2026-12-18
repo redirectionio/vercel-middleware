@@ -1,44 +1,15 @@
 import { createRedirectionIoMiddleware } from "@redirection.io/vercel-middleware/next";
-import { NextResponse } from "next/server";
+import { chainedNextMiddleware, chainedPreviousMiddleware } from "./chained-middlewares";
 
-function previousMiddleware() {
-    return NextResponse.next({
-        headers: {
-            "prev-header": "foobar",
-        },
-    });
-}
-
-function nextMiddleware(req: Request) {
-    return NextResponse.next({
-        headers: {
-            "next-header": "foobar",
-            ...Object.fromEntries(req.headers.entries()),
-        },
-    });
-}
-
-const rioMiddleware = createRedirectionIoMiddleware({
-    previousMiddleware,
-    nextMiddleware,
+export default createRedirectionIoMiddleware({
+    previousMiddleware: chainedPreviousMiddleware,
+    nextMiddleware: chainedNextMiddleware,
 });
-
-export default async function (request: Request) {
-    // @ts-expect-error
-    const response = await rioMiddleware(request);
-
-    // prev-header and next-header are available in the response headers
-    console.log(response.headers);
-
-    return NextResponse.next(response);
-}
 
 export const config = {
     unstable_allowDynamic: ["/node_modules/@redirection.io/**"],
     matcher: [
-        // Match all pathnames except for
-        // - … if they start with `/api`, `/_next` or `/_vercel`
-        // - … the ones containing a dot (e.g. `favicon.ico`)
+        // Legacy URLs with an extension (`/old-page.html`) must reach the middleware to be redirected
         "/((?!api|_next/static|_next/image|.*\\.png$).*)?",
     ],
 };

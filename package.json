@@ -9,7 +9,7 @@
             "apps/*"
         ]
     },
-    "packageManager": "yarn@4.14.1",
+    "packageManager": "yarn@4.19.0",
     "scripts": {
         "dev": "turbo run dev",
         "build": "turbo run build",
@@ -18,17 +18,19 @@
         "start:examples": "turbo run start --filter=\"./apps/*\" --daemon",
         "lint": "turbo run lint",
         "format": "turbo run format",
+        "format:check": "oxfmt -c .oxfmtrc.json --check",
         "types": "turbo run types",
+        "test": "turbo run test",
         "test:e2e": "turbo run test:e2e",
         "publish-packages": "yarn build:packages && changeset publish",
         "changeset-version": "changeset version"
     },
     "devDependencies": {
-        "@changesets/cli": "^2.31.0",
+        "@changesets/cli": "^2.31.1",
         "oxfmt": "catalog:",
         "oxlint": "catalog:",
-        "playwright": "^1.60",
-        "turbo": "^2.9.6",
+        "playwright": "^1.65",
+        "turbo": "^2.11.13",
         "typescript": "catalog:"
     }
 }
