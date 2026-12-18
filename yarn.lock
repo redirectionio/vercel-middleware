@@ -1299,12 +1299,14 @@ __metadata:
     typescript: "catalog:"
     vite: "npm:^8"
     vitest: "npm:^5.1.1"
-    zod: "npm:^4.1.0"
+    zod: "npm:^4.6.7"
   peerDependencies:
     next: ">= 14.0.0"
   peerDependenciesMeta:
     next:
       optional: true
+  bin:
+    redirectionio-vercel-firewall-sync: dist/firewall-cli.js
   languageName: unknown
   linkType: soft
 
@@ -5027,7 +5029,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"zod@npm:^4.1.0, zod@npm:^4.6.6":
+"zod@npm:^4.6.6, zod@npm:^4.6.7":
   version: 4.6.7
   resolution: "zod@npm:4.6.7"
   checksum: 10c0/4ce2eb14034317b7254e347ca37b5ad591cf8333147030cf05b9b5d31692d45073f7f2747aa50cf8c6b29012194d2b22978cecc89969cf34a0d18e89d0ee7d7b
