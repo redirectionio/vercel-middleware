@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# redirection.io + next-intl example
 
-## Getting Started
+A Next.js App Router app localized with [next-intl](https://next-intl.dev), where the redirection.io middleware runs in
+front of the next-intl middleware.
 
-First, run the development server:
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env # then set REDIRECTIONIO_TOKEN
+yarn dev             # http://localhost:3002
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `src/i18n/routing.ts`: `en` and `fr` locales, `en` by default, every path is prefixed by its locale.
+- `src/proxy.ts`: next-intl is given to redirection.io as its `nextMiddleware`.
+- `src/instrumentation.ts`: logs the responses of the Node.js server in redirection.io.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```ts
+export default createRedirectionIoMiddleware({
+    nextMiddleware: createMiddleware(routing),
+});
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How the two middlewares work together
 
-## Learn More
+redirection.io matches the URL requested by the browser, before next-intl adds or detects a locale.
 
-To learn more about Next.js, take a look at the following resources:
+| Request       | Matching rule                                             | Response                                                       |
+| ------------- | --------------------------------------------------------- | -------------------------------------------------------------- |
+| `/fr/old`     | `/fr/old` → `/fr/new`                                     | 301 to `/fr/new`, next-intl does not run                       |
+| `/old`        | `/old` → `/fr/new`                                        | 301 to `/fr/new`, next-intl does not run                       |
+| `/about`      | none                                                      | 307 to `/en/about` or `/fr/about`, from next-intl              |
+| `/about`      | header rule on `/about`                                   | the 307 of next-intl, with the header of the rule              |
+| `/fr/missing` | `/fr/missing` → `/fr`, on 404                             | 302 to `/fr`, once the page answered 404                       |
+| `/fr/hello`   | `/fr/hello` → `/fr`, when `Accept-Language` contains `fr` | 302 to `/fr` for a French browser, next-intl answers otherwise |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The response of next-intl (its redirections, the `NEXT_LOCALE` cookie, the `link` hreflang header) is kept, and redirection.io header, body and status rules still apply to it. The `x-next-intl-locale` header set by next-intl is copied to the response before the header rules are applied.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Writing rules for a localized site
 
-## Deploy on Vercel
+- **Write one rule per locale**, or a rule whose source matches the locale prefix: a rule on `/en/pricing` does not
+  match `/fr/pricing`.
+- **Redirect to a prefixed target.** A rule `/fr/old` → `/new` sends the visitor to `/new`, then next-intl redirects
+  again to `/{locale}/new`, with the locale of the `NEXT_LOCALE` cookie or of `Accept-Language`: the visitor may land on
+  `/en/new`.
+- **A rule on an unprefixed path** (`/old`) matches the first request only, before next-intl redirects it to
+  `/{locale}/old`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## End-to-end tests
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+With the app started (`yarn build && yarn start`), and a project holding the rules used by `e2e/`:
+
+```bash
+BASE_URL=http://localhost:3002 yarn test:e2e
+```

@@ -256,6 +256,9 @@ The `NextRequest` given to `previousMiddleware` and `nextMiddleware` is built wi
 request (`basePath`, `i18n`, `trailingSlash`), so `request.nextUrl.basePath`, `request.nextUrl.locale` and
 `request.nextUrl.pathname` match what Next.js gives to your own middleware.
 
+See [`apps/example-next-intl`](apps/example-next-intl) for an app localized with next-intl, given as `nextMiddleware`,
+and how to write rules for locale-prefixed paths.
+
 ### Client-side navigations and prefetches
 
 Redirections and blocking rules also apply to client-side navigations (`<Link>`, `router.push`) and to `<Link>`
