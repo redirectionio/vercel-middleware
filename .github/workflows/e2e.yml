@@ -52,7 +52,7 @@ jobs:
               run: yarn start:examples &
             - name: Wait for servers
               run: |
-                  for port in 3000 3001; do
+                  for port in 3000 3001 3002; do
                       url="http://localhost:$port/api/hello"
                       timeout 120 bash -c \
                           "until curl -so /dev/null $url; do sleep 1; done"
@@ -60,12 +60,17 @@ jobs:
             - name: Run tests
               run: |
                   echo "Run E2E tests for Next.js 16 with Turbopack"
-                  BASE_URL=http://localhost:3000 yarn test:e2e
+                  BASE_URL=http://localhost:3000 yarn test:e2e --filter=example
                   echo "Run E2E tests for Next.js 16 with Webpack"
-                  BASE_URL=http://localhost:3001 yarn test:e2e
+                  BASE_URL=http://localhost:3001 yarn test:e2e --filter=example
+                  echo "Run E2E tests for next-intl"
+                  BASE_URL=http://localhost:3002 \
+                      yarn test:e2e --filter=example-next-intl
             - uses: actions/upload-artifact@v4
               if: ${{ !cancelled() }}
               with:
                   name: playwright-report
-                  path: apps/example/playwright-report/
+                  path: |
+                      apps/example/playwright-report/
+                      apps/example-next-intl/playwright-report/
                   retention-days: 30
