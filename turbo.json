@@ -11,7 +11,7 @@
             "dependsOn": ["^build"],
             "inputs": [".env*"],
             "outputs": [".next/**", "!.next/cache/**"],
-            "env": ["REDIRECTIONIO_TOKEN"]
+            "env": ["REDIRECTIONIO_TOKEN", "REDIRECTIONIO_TIMEOUT"]
         },
         "lint": {
             "dependsOn": ["^lint"]
