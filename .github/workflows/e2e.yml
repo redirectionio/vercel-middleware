@@ -48,6 +48,7 @@ jobs:
             - name: Start server
               env:
                   REDIRECTIONIO_TOKEN: ${{ secrets.REDIRECTIONIO_TOKEN }}
+                  REDIRECTIONIO_TIMEOUT: 5000
               run: yarn start:examples &
             - name: Wait for servers
               run: |
